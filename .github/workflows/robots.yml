@@ -1,0 +1,37 @@
+name: Taches
+run-name: tache
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      robot:
+        type: choice
+        default: detecteur
+        options: [detecteur, live, hq, recherche, transcription, capture]
+      arg:
+        required: false
+        default: ""
+permissions:
+  actions: write
+concurrency:
+  group: tache-${{ inputs.robot || 'detecteur' }}
+  cancel-in-progress: false
+jobs:
+  tache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ secrets.DEPOT }}
+          token: ${{ secrets.CLE }}
+          ref: main
+      - name: Tache
+        env:
+          DEPOT: ${{ secrets.DEPOT }}
+          GH_TOKEN: ${{ secrets.CLE }}
+          JETON_ROBOTS: ${{ github.token }}
+          ROBOT: ${{ inputs.robot || 'detecteur' }}
+          ARG: ${{ inputs.arg }}
+        run: bash robots/lancer.sh "$ROBOT" "$ARG"
